@@ -1,24 +1,54 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState, useEffect } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+
+import HomePage from "./pages/HomePage";
+import RegisterPage from "./pages/RegisterPage";
+import LoginPage from "./pages/LoginPage";
+import Dashboard from "./pages/Dashboard";
 
 function App() {
+  const [userId, setUserId] = useState(null);
+
+  useEffect(() => {
+    const storedUserId = localStorage.getItem("userId");
+    if (storedUserId) setUserId(storedUserId);
+  }, []);
+
+  const handleLoginSuccess = (uid) => {
+    setUserId(uid);
+    localStorage.setItem("userId", uid);
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Routes>
+      <Route path="/" element={<Navigate to="/home" />} />
+      <Route path="/home" element={<HomePage />} />
+
+      <Route
+        path="/register"
+        element={userId ? <Navigate to="/dashboard" /> : <RegisterPage />}
+      />
+
+      <Route
+        path="/login"
+        element={
+          userId ? (
+            <Navigate to="/dashboard" />
+          ) : (
+            <LoginPage setUserId={handleLoginSuccess} userId={userId} />
+          )
+        }
+      />
+
+      <Route
+        path="/dashboard"
+        element={
+          userId ? <Dashboard userId={userId} setUserId={setUserId} /> : <Navigate to="/login" />
+        }
+      />
+
+      <Route path="*" element={<Navigate to="/home" />} />
+    </Routes>
   );
 }
 
